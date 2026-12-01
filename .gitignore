@@ -12,3 +12,4 @@ Figures/NEMO-ERSEM/
 *.png
 Code/R Scripts/flows/fixFlows.R
 *.csv
+Data/
