@@ -110,6 +110,23 @@ target_template[1,2] = mmN_sd_PP
 target_template[1,8] = "2011-2019"
 target_template[1,9] = "Capuzzo 2018"
 
+## ---- winter nutrients ----------------------------------------------
+winter_nut <- read.csv("./Objects/target/AmmNit Winter Concentrations.csv")
+target_template[71,1] <- winter_nut$TotalNut[1]
+target_template[69,1] <- winter_nut$TotalNut[2]
+target_template[67,1] <- winter_nut$TotalNut[3]
+target_template[65,1] <- winter_nut$TotalNut[4]
+# names
+target_template$Time_period[71] <- "2015-2020"
+target_template$Time_period[69] <- "2015-2020"
+target_template$Time_period[67] <- "2015-2020"
+target_template$Time_period[65] <- "2015-2020"
+
+target_template$Source[71] <- "OSPAR"
+target_template$Source[69] <- "OSPAR"
+target_template$Source[67] <- "OSPAR"
+target_template$Source[65] <- "OSPAR"
+
 write.csv(target_template,paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Target/annual_observed_NORTH_SEA_",start_year,"-",end_year,"-",forcing,"-",ssp,".csv"),
           row.names = F)
 
