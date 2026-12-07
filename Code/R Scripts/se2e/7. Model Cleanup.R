@@ -24,15 +24,14 @@ model_setup[4,1] <- paste0("initial_values_NORTH_SEA_",start_year,"-",end_year,"
 # model_setup[11,1] <- paste0("fishing_fleet_NORTH_SEA_",start_year,"-",end_year,".csv")
 # model_setup[12,1] <- paste0("fishing_activity_NORTH_SEA_",start_year,"-",end_year,".csv")
 # model_setup[13,1] <- paste0("fishing_power_NORTH_SEA_",start_year,"-",end_year,".csv")
-# model_setup[23,1] <- paste0("annual_observed_NORTH_SEA_",start_year,"-",end_year,".csv")
-# model_setup[24,1] <- paste0("monthly_observede_NORTH_SEA_",start_year,"-",end_year,".csv")
+model_setup[23,1] <- paste0("annual_observed_NORTH_SEA_",start_year,"-",end_year,"-",forcing,"-",ssp,".csv")
+# model_setup[24,1] <- paste0("monthly_observed_NORTH_SEA_",start_year,"-",end_year,"-",forcing,"-",ssp,".csv")
 # model_setup[25,1] <- paste0("region_harvest_r_NORTH_SEA_",start_year,"-",end_year,".csv")
 # model_setup[26,1] <- paste0("zonal_harvest_r_NORTH_SEA_",start_year,"-",end_year,".csv")
 
 # Comments
 model_setup[2,4] <- paste0("North Sea ",start_year,"-",end_year," data from NEMO-ERSEM and elsewhere")
 model_setup[3,4] <- paste0("North Sea ",start_year,"-",end_year," data from NEMO-ERSEM and elsewhere")
-
 
 write.csv(model_setup,paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/MODEL_SETUP.csv"),
           row.names = FALSE)
@@ -43,3 +42,9 @@ if (file.exists(fn)) {
   file.rename(fn,
               paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Param/initial_values_NORTH_SEA_",start_year,"-",end_year,"-",forcing,"-",ssp,".csv"))
 }
+
+# Inshore wellmixedness coefficient
+physical_parameters <- read.csv(paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Param/physical_parameters_NORTH_SEA.csv"))
+physical_parameters[69,1] = 1
+write.csv(physical_parameters,paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Param/physical_parameters_NORTH_SEA.csv"),
+          row.names = F)
