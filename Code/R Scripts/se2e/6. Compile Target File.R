@@ -109,3 +109,9 @@ target_template[1,1] = mmN_mean_PP
 target_template[1,2] = mmN_sd_PP
 target_template[1,8] = "2011-2019"
 target_template[1,9] = "Capuzzo 2018"
+
+write.csv(target_template,paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Target/annual_observed_NORTH_SEA_",start_year,"-",end_year,"-",forcing,"-",ssp,".csv"),
+          row.names = F)
+
+file.rename(paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Target/monthly_observed_NORTH_SEA_2003-2013.csv"),
+       paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Target/monthly_observed_NORTH_SEA_",start_year,"-",end_year,"-",forcing,"-",ssp,".csv"))
