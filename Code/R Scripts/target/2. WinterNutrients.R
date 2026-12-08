@@ -1,14 +1,12 @@
-
+rm(list = ls())
 # Load packages
 library(readxl)
 library(tidyverse)
 
-# 1. Read in the OSPAR dataset
 ospar_data <- read_excel(
   "./Data/nutrient.xlsx"
 )
 
-# 2. Filter for DIN and North Sea assessment areas
 north_sea_DIN <- ospar_data %>%
   filter(
     Element == "DIN",
@@ -21,8 +19,6 @@ north_sea_DIN <- ospar_data %>%
     )
   )
 
-# 3. Convert achieved concentrations to numeric
-# The original data uses commas as decimal separators
 north_sea_DIN <- ospar_data %>%
   filter(
     Element == "DIN",
@@ -59,23 +55,10 @@ north_sea_DIN <- ospar_data %>%
     AssessmentPeriod
   )
 
-# Split
+## Split
 old_nut <- read.csv("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/1970-1999/Target/annual_observed_NORTH_SEA_1970-1999.csv")[65:72,] %>% 
   filter(str_detect(Description, regex("winter", ignore_case = TRUE))) %>% 
   mutate(period = "1970-2019")
-
-# Get splits
-nit <- old_nut %>% 
-  filter(str_detect(Description, regex("nitrate", ignore_case = TRUE))) %>% 
-  summarise(Total = sum(Annual_measure)) %>% 
-  .$Total
-
-amm <- old_nut %>% 
-  filter(str_detect(Description, regex("ammonia", ignore_case = TRUE))) %>% 
-  summarise(Total = sum(Annual_measure)) %>% 
-  .$Total
-
-nit/amm # ratio is 5.277329:1
 
 # Calculate historical proportions
 old_nut <- old_nut %>%
@@ -109,6 +92,7 @@ north_sea_DIN <- north_sea_DIN %>%
   summarise(TotalNut = mean(Value)) %>% 
   mutate(period = "2010-2019")
 
+## plotting
 old_nut_plt <- data.frame(AmmNit = north_sea_DIN$AmmNit,
                           TotalNut = c(0.853,2.367,6.995,9.998),
                           period = "1970-1999")

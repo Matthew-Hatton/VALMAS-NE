@@ -1,9 +1,8 @@
-
+library(sf)
+library(tidyverse)
 ## Set repeated commands specific to the project region
 implementation <- "North_Sea"
 
-library(sf)
-library(tidyverse)
 # 
 ## Model Build (set by @_batch_build.R; defaults used if run on its own)
 start_year <- as.numeric(Sys.getenv("BUILD_START",   "2010"))
