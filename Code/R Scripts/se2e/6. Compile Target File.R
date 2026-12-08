@@ -97,18 +97,81 @@ target_template[nrow(target_template),8] = "2011-2019"
 target_template[nrow(target_template),9] = "Extracted and cropped to the StrathE2E North Sea domain from the International Whaling Comission."
 
 ## ---- annual PP --------------------------------------------------------
-## from Capuzzo, Elisa, et al. "A decline in primary production in the North Sea over 25 years, associated with reductions in zooplankton abundance and fish stock recruitment." Global change biology 24.1 (2018): e352-e364.
-capuzzo_mean <- 234
-capuzzp_sd <- 17
+# ## from Capuzzo, Elisa, et al. "A decline in primary production in the North Sea over 25 years, associated with reductions in zooplankton abundance and fish stock recruitment." Global change biology 24.1 (2018): e352-e364.
+# capuzzo_mean <- 234
+# capuzzp_sd <- 17
+# 
+# mmN_mean_PP <- 234 * 12.56814 # C:N = 106:16 -> 1000/12.01 (atomic mass of carbon) * 16/106 (Redfield ratio) = 12.56814
+# mmN_sd_PP <- 17 * 12.56814
 
-mmN_mean_PP <- 234 * 12.56814 # C:N = 106:16 -> 1000/12.01 (atomic mass of carbon) * 16/106 (Redfield ratio) = 12.56814
-mmN_sd_PP <- 17 * 12.56814
+# From remote sensing data
+PP <- read.csv("./Objects/target/PP_target_North_Sea.csv")
 
-## ---- update --------------------------------------------------------
-target_template[1,1] = mmN_mean_PP
-target_template[1,2] = mmN_sd_PP
-target_template[1,8] = "2011-2019"
-target_template[1,9] = "Capuzzo 2018"
+target_template[1,1] = PP$Annual_measure
+target_template[1,2] = PP$SD_of_measure
+target_template[1,8] = PP$Time_period
+target_template[1,9] = PP$Source
+
+## ---- chlorophyll --------------------------------------------------------
+targets <- read.csv(stringr::str_glue("./Objects/target/CHLa_target_{implementation}.csv"))
+
+monthly_template <- read.csv("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/2003-2013/Target/monthly_observed_NORTH_SEA_2003-2013.csv") %>%
+  filter(!Variable %in% targets$Variable)
+
+monthly_new <- bind_rows(monthly_template, targets) 
+
+write.csv(monthly_new, paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Target/monthly_observed_NORTH_SEA_",start_year,"-",end_year,"-",forcing,"-",ssp,".csv"),
+          row.names = F)
+fn = paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Target/monthly_observed_NORTH_SEA_2003-2013.csv")
+if (file.exists(fn)){
+  unlink(fn)
+}
+## ---- production rates --------------------------------------------------------
+# some of these look quite different compared to the 1970s values.
+# I will put them in then make a comparison script which will compare all targets.
+production <- read.csv("./Objects/target/ProductionRates.csv")
+
+target_template[4,1] <- production %>% 
+  filter(Guild == "Zooplankton omnivorous") %>% 
+  .$mmN_m2
+
+target_template[5,1] <- production %>% 
+  filter(Guild == "Zooplankton carnivore") %>% 
+  .$mmN_m2
+
+target_template[7,1] <- production %>% 
+  filter(Guild == "Demersal (non quota)") %>% 
+  .$mmN_m2
+
+target_template[9,1] <- production %>% 
+  filter(Guild == "Benthos carnivore/scavenge feeder") %>% 
+  .$mmN_m2
+
+target_template[10,1] <- production %>% 
+  filter(Guild == "Birds") %>% 
+  .$mmN_m2
+
+target_template[11,1] <- production %>% 
+  filter(Guild == "Pinnipeds") %>% 
+  .$mmN_m2
+
+target_template[12,1] <- production %>% 
+  filter(Guild == "Cetacean") %>% 
+  .$mmN_m2
+
+target_template[c(4,5,6,9:12),]$Time_period <- "2010-2019"
+target_template[c(4,5,6,9:12),]$Source <- "ICES 2015"
+
+## ---- diet data ----------------------------------------------
+# Romagoni 2019 states that most ecopath North Sea models are built for the year 1991 because this was the year a large
+# effort for stomach content analysis. It's referred to as 'the year of the stomach'.
+# Mike's 1970s model uses this data - so do multiple present day ecopath models, so here we take those values.
+diet_1970 <- read.csv("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/1970-1999/Target/annual_observed_NORTH_SEA_1970-1999.csv") %>% 
+  .[20:32,]
+
+target_template[20:32,] <- diet_1970
+target_template[20:32,]$Time_period <- paste0(target_template[20:32,]$Time_period, "_as_substitute")
+target_template[20:32,]$Source <- paste0(target_template[20:32,]$Source, "/ICES_2015")
 
 ## ---- winter nutrients ----------------------------------------------
 winter_nut <- read.csv("./Objects/target/AmmNit Winter Concentrations.csv")
@@ -129,6 +192,3 @@ target_template$Source[65] <- "OSPAR"
 
 write.csv(target_template,paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Target/annual_observed_NORTH_SEA_",start_year,"-",end_year,"-",forcing,"-",ssp,".csv"),
           row.names = F)
-
-file.rename(paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Target/monthly_observed_NORTH_SEA_2003-2013.csv"),
-       paste0("C:/Users/psb22188/AppData/Local/R/win-library/4.5/StrathE2E2/extdata/Models/North_Sea/",start_year,"-",end_year,"-",forcing,"-",ssp,"/Target/monthly_observed_NORTH_SEA_",start_year,"-",end_year,"-",forcing,"-",ssp,".csv"))
