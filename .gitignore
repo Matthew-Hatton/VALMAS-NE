@@ -14,3 +14,5 @@ Code/R Scripts/flows/fixFlows.R
 *.csv
 Data/
 Code/R Scripts/fishing/Old
+Models/
+Model Backup/
