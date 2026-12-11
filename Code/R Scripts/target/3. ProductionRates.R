@@ -93,10 +93,13 @@ ecopath_groups <- ecopath_groups %>%
 ecopath_groups %>% filter(is.na(Guild)) %>% pull(Group.name)
 nrow(ecopath_groups)
 
-## Group by guild to make a mean production for that guild.
+## Group by guild to make a mean production (and its SD) for that guild.
+# SD is the spread between ecopath groups within a guild. It is NA where a guild has only one group.
 production_per_guild <- ecopath_groups %>%
   group_by(Guild) %>%
-  summarise(meanProduction = mean(Production)) # t/km2/year
+  summarise(meanProduction = mean(Production), # t/km2/year
+            sdProduction   = sd(Production),   # t/km2/year
+            n_groups       = n())
 
 ## Convert to mmol N per m2 using the wet weight - nitrogen factors
 # mMN per g wet weight, one row per conversion group in the file
@@ -121,13 +124,16 @@ guild_to_conv <- tribble(
   "Macrophyte",                        "Kelp"
 )
 
+# The conversion factor is a constant multiplier, so the SD scales by the same factor as the mean
 production_per_guild_final <- production_per_guild %>%
   filter(!is.na(Guild)) %>%
   left_join(guild_to_conv, by = "Guild") %>%
   left_join(conversions,   by = "Conversion_group") %>%
   mutate(
-    gWW_m2     = meanProduction, # 1 tonne / square km = 1 gram / square m
-    mmN_m2     = gWW_m2 * mMN_per_gWW         # mmol N per m2 per year
+    gWW_m2     = meanProduction,              # 1 tonne / square km = 1 gram / square m
+    sd_gWW_m2  = sdProduction,
+    mmN_m2     = gWW_m2 * mMN_per_gWW,        # mmol N per m2 per year
+    sd_mmN_m2  = sd_gWW_m2 * mMN_per_gWW      # mmol N per m2 per year
   )
 
 write.csv(production_per_guild_final,"./Objects/target/ProductionRates.csv",
