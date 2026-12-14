@@ -63,7 +63,7 @@ e2e_compare_targets <- function(model1_target_dir, model2_target_dir,
         grepl("exud_C_kelp|kelp_NC|Denitrif|beachcast", Name)      ~ "Kelp &\nnitrogen",
         grepl("^Obs_Con", Name)                                    ~ "Consumption",
         grepl("P$|maxbenth", Name)                                 ~ "Production",
-        TRUE                                                       ~ "Other"
+        TRUE                                                       ~ "Other" # should be empty, just used to check if any didn't match up
       ),
       base      = ifelse(!is.na(value_1) & value_1 != 0, abs(value_1), NA_real_),
       both_zero = coalesce(value_1 == 0 & value_2 == 0, FALSE),
