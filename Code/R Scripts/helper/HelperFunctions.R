@@ -125,6 +125,56 @@ build_all <- function(n_workers = 4) {
   invisible(results)
 }
 
+run_all <- function(models           = "North_Sea",
+                    parametrisations = c("CNRM-ssp126", "CNRM-ssp370",
+                                         "GFDL-ssp126", "GFDL-ssp370"),
+                    years            = seq(2010, 2060, by = 10),
+                    nyears           = 50,
+                    n_workers        = 4,
+                    save_dir         = NULL,
+                    ...) {
+  
+  # Validate parametrisations up front so typos fail fast, not 24 runs in
+  valid <- c("CNRM-ssp126", "CNRM-ssp370", "GFDL-ssp126", "GFDL-ssp370")
+  bad   <- setdiff(parametrisations, valid)
+  if (length(bad) > 0) {
+    stop("Unknown parametrisation(s): ", paste(bad, collapse = ", "),
+         ". Expected any of: ", paste(valid, collapse = ", "))
+  }
+  
+  if (!is.null(save_dir)) dir.create(save_dir, showWarnings = FALSE, recursive = TRUE)
+  
+  runs <- expand_grid(model           = models,
+                      start_year      = years,
+                      parametrisation = parametrisations) %>%
+    mutate(end_year = start_year + 9,
+           variant  = paste(start_year, end_year, parametrisation, sep = "-"),   # e.g. 2010-2019-CNRM-ssp126
+           id       = paste(model, variant))
+  
+  run_args <- list(...)
+  
+  plan(multisession, workers = n_workers)
+  on.exit(plan(sequential))                                  # tidy up workers when done
+  
+  results <- future_pmap_chr(runs, function(model, start_year, parametrisation, end_year, variant, id) {
+    
+    tryCatch({
+      m <- StrathE2E2::e2e_read(model, variant)
+      r <- do.call(StrathE2E2::e2e_run, c(list(model = m, nyears = nyears), run_args))
+      
+      if (!is.null(save_dir)) {
+        saveRDS(r, file.path(save_dir, paste0(model, "_", variant, ".rds")))
+      }
+      
+      paste("OK    ", id)
+    }, error = function(e) paste("FAILED", id, ":", conditionMessage(e)))
+    
+  }, .options = furrr_options(seed = NULL, packages = "StrathE2E2"), .progress = TRUE)
+  
+  walk(results, message)                                     # summary of all runs
+  invisible(results)
+}
+
 #### Read and reshape driver files ####
 read_driver <- function(model, type) {                                       # type = "physics" or "chemistry"
   file <- file.path(models_dir, model, "Driving",
