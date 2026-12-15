@@ -27,7 +27,7 @@ EU <- readRDS("./Objects/fishing/EU landings by gear and guild.rds")            
 #### Combine EU and IMR landings then inflate to international ####
 
 International <- t(((EU + IMR) *                                            # Sum EU and IMR landings
-                      Inflation$Inflation)) +                                 # then inflate by Russian activity                                            # add seals
+                      Inflation$Inflation)) /                                 # then inflate by Russian activity                                            # add seals
   domain_size                                            # and convert to per m^2
 
 International["Seines", "Macrophyte"] <- 0                                  # There's one tiny bit of seaweed we think should be removed.
