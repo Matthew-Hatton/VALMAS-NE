@@ -148,7 +148,7 @@ effort_summary <- corrected_effort %>%
 
 effort_summary
 
-saveRDS(effort_summary, "./Objects/EU absolute fishing effort.rds")           # Save
+saveRDS(effort_summary, "./Objects/fishing/EU absolute fishing effort.rds")           # Save
 
 #### Visualise ####
 
